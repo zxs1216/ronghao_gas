@@ -13,6 +13,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import (
+    RonghaoGasAesKeyError,
     RonghaoGasApi,
     RonghaoGasApiError,
     RonghaoGasAuthError,
@@ -46,7 +47,7 @@ class RonghaoGasDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         config = RonghaoGasConfig(
             api_base_url=data.get(CONF_API_BASE_URL, DEFAULT_API_BASE_URL),
             bearer_token=data[CONF_BEARER_TOKEN],
-            aes_key=data[CONF_AES_KEY],
+            rsa_public_key=data[CONF_AES_KEY],
             user_id=data[CONF_USER_ID],
             userfiles_id=data[CONF_USERFILES_ID],
             userinfo_id=data[CONF_USERINFO_ID],
@@ -67,6 +68,9 @@ class RonghaoGasDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             return await self.api.async_fetch_all()
         except RonghaoGasAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
+        except RonghaoGasAesKeyError as err:
+            # 公钥无效（多为小程序重新登录后公钥变更），提示用户重新配置
             raise ConfigEntryAuthFailed(str(err)) from err
         except RonghaoGasApiError as err:
             raise UpdateFailed(str(err)) from err

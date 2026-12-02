@@ -48,6 +48,55 @@ class RonghaoGasConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Create the options flow."""
         return RonghaoGasOptionsFlow()
 
+    async def async_step_reauth(
+        self, entry_data: dict[str, Any]
+    ) -> config_entries.ConfigFlowResult:
+        """Handle re-authentication after the token or public key expired."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Ask the user for a fresh token and RSA public key."""
+        errors: dict[str, str] = {}
+        entry = self.hass.config_entries.async_get_entry(self.context["entry_id"])
+
+        if user_input is not None and entry is not None:
+            merged = {**entry.data, **user_input}
+            try:
+                await _validate_input(self.hass, merged)
+            except RonghaoGasAesKeyError:
+                errors["base"] = "invalid_aes_key"
+            except RonghaoGasAuthError:
+                errors["base"] = "invalid_auth"
+            except RonghaoGasApiError:
+                errors["base"] = "cannot_connect"
+            except Exception:  # noqa: BLE001
+                errors["base"] = "unknown"
+            else:
+                self.hass.config_entries.async_update_entry(entry, data=merged)
+                await self.hass.config_entries.async_reload(entry.entry_id)
+                return self.async_abort(reason="reauth_successful")
+
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_BEARER_TOKEN, default=""): selector.TextSelector(
+                        selector.TextSelectorConfig(
+                            type=selector.TextSelectorType.PASSWORD
+                        )
+                    ),
+                    vol.Required(CONF_AES_KEY, default=""): selector.TextSelector(
+                        selector.TextSelectorConfig(
+                            type=selector.TextSelectorType.PASSWORD
+                        )
+                    ),
+                }
+            ),
+            errors=errors,
+        )
+
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
@@ -84,7 +133,7 @@ async def _validate_input(hass: HomeAssistant, data: dict[str, Any]) -> None:
     config = RonghaoGasConfig(
         api_base_url=data.get(CONF_API_BASE_URL, DEFAULT_API_BASE_URL),
         bearer_token=data[CONF_BEARER_TOKEN],
-        aes_key=data[CONF_AES_KEY],
+        rsa_public_key=data[CONF_AES_KEY],
         user_id=str(data[CONF_USER_ID]),
         userfiles_id=str(data[CONF_USERFILES_ID]),
         userinfo_id=str(data[CONF_USERINFO_ID]),

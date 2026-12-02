@@ -4,33 +4,46 @@
     "step": {
       "user": {
         "title": "添加荣浩燃气",
-        "description": "填写荣浩燃气平台账号参数。Bearer Token、用户 ID 等参数可从原 Node-RED flow 或抓包结果中取得。",
+        "description": "填写荣浩燃气平台账号参数。Bearer Token 与 RSA 公钥需从微信小程序抓包中获取，二者必须来自同一次登录会话。",
         "data": {
           "bearer_token": "Bearer Token",
           "user_id": "用户 ID",
           "userfiles_id": "用户档案 ID",
           "userinfo_id": "用户信息 ID",
           "api_base_url": "接口地址",
-          "aes_key": "AES 密钥"
+          "aes_key": "RSA 公钥"
         },
         "data_description": {
-          "bearer_token": "荣浩燃气接口 Authorization 里的 Bearer token，不要填写 Home Assistant 长期令牌。",
+          "bearer_token": "荣浩燃气接口 Authorization 里的 Bearer token（去掉 Bearer 前缀），不要填写 Home Assistant 长期令牌。",
           "user_id": "原 flow 中的 userId。",
           "userfiles_id": "原 flow 中的 userfilesId。",
           "userinfo_id": "原 flow 中的 userinfoId。",
-          "api_base_url": "默认使用 http://www.rhwxsf.com/ronghao。",
-          "aes_key": "请输入 16 字节 AES-128-ECB 密钥。"
+          "api_base_url": "默认使用 https://www.rhwxsf.com/ronghao。",
+          "aes_key": "小程序会话的 RSA 公钥，Base64(DER) 或 PEM 格式均可，通常以 MIIBIjANBgkqhkiG9w0BAQEF 开头。"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新验证荣浩燃气",
+        "description": "Bearer Token 或 RSA 公钥已失效。请在微信小程序重新登录后重新抓包，填入新的 Token 与公钥。",
+        "data": {
+          "bearer_token": "Bearer Token",
+          "aes_key": "RSA 公钥"
+        },
+        "data_description": {
+          "bearer_token": "新的 Bearer token（去掉 Bearer 前缀）。",
+          "aes_key": "新的 RSA 公钥，Base64(DER) 或 PEM 格式。"
         }
       }
     },
     "error": {
       "cannot_connect": "连接或拉取数据失败，请检查网络、账号参数和接口地址。",
-      "invalid_auth": "Bearer Token 无效或已过期。",
-      "invalid_aes_key": "AES 密钥必须正好是 16 字节。",
+      "invalid_auth": "Bearer Token 无效或已过期，请重新抓包。",
+      "invalid_aes_key": "RSA 公钥格式无效，需为 Base64(DER) 或 PEM。",
       "unknown": "未知错误。"
     },
     "abort": {
-      "already_configured": "这个用户信息 ID 已经配置过。"
+      "already_configured": "这个用户信息 ID 已经配置过。",
+      "reauth_successful": "重新验证成功。"
     }
   },
   "entity": {

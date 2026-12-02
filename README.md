@@ -57,12 +57,25 @@ config/
 在添加页面中，我需要填写荣浩燃气平台账号对应的接口参数：
 
 - Bearer Token
+- 用户 ID（`userId`）
 - 用户档案 ID（`userfilesId`）
 - 用户信息 ID（`userinfoId`）
-- AES-128-ECB 密钥
-- API 地址（一般保持默认值）
+- RSA 公钥
+- API 地址（一般保持默认值 `https://www.rhwxsf.com/ronghao`）
 
-这些参数需要从你自己的荣浩燃气账号、原有 Node-RED 配置或抓包结果中取得。不同账号的参数不能混用。
+这些参数需要从你自己的荣浩燃气账号抓包结果中取得。不同账号的参数不能混用。
+
+### 如何获取 Bearer Token 和 RSA 公钥
+
+小程序从 2026 年起改用「RSA-OAEP 交换密钥 + AES-256-GCM 加密数据」的混合加密方案，因此集成除了 Token 之外还需要同一会话的 RSA 公钥。
+
+1. 在微信中打开荣浩燃气小程序并完成登录。
+2. 用抓包工具（Reqable、Fiddler、mitmproxy 等）捕获请求，找到任意 `www.rhwxsf.com/ronghao/rs/...` 的 POST 请求。
+3. **Bearer Token**：取请求头 `Authorization: Bearer xxxx` 中的 `xxxx` 部分（去掉 `Bearer ` 前缀）。
+4. **RSA 公钥**：小程序会话的公钥存放在浏览器本地存储键 `v4-ek` 中；也可用开发者工具在小程序 WebView 的 localStorage/IndexedDB 中查找以 `MIIBIjANBgkqhkiG9w0BAQEF` 开头的 Base64 字符串（约 392 个字符）。
+5. 填入集成配置时，RSA 公钥支持纯 Base64(DER) 或 PEM 两种格式。
+
+> **重要**：Token 与 RSA 公钥必须来自同一次登录会话。小程序重新登录后两者都会变化，需要重新抓包更新。Token 失效或公钥不匹配时，集成会提示重新验证（Reauth），按提示填入新值即可。
 
 ## 实体和服务
 
@@ -78,11 +91,18 @@ service: ronghao_gas.refresh
 
 ## 安全说明
 
-Bearer Token、用户 ID 和 AES 密钥都是个人账号数据。我没有把这些值写入仓库，也不建议把它们提交到 Git、截图、问题反馈或公开聊天中。添加集成时输入的凭据由 Home Assistant 保存，仓库只提供代码和配置流程。
+Bearer Token、用户 ID、RSA 公钥都是个人账号数据。我没有把这些值写入仓库，也不建议把它们提交到 Git、截图、问题反馈或公开聊天中。添加集成时输入的凭据由 Home Assistant 保存，仓库只提供代码和配置流程。
 
 ## 当前版本
 
-当前发布版本是 **3.2.3**。
+当前发布版本是 **3.3.0**。
+
+3.3.0 主要做了这些事情：
+
+- 适配荣浩燃气小程序 2026 年的新加密方案：RSA-OAEP(SHA-256) 交换会话密钥 + AES-256-GCM 加密请求与响应，请求头补充 `X-Sec`/`X-Rand`/`X-Ts`。
+- 接口从 `rs/logic/searchUserMeter` 迁移到 `rs/logic/searchUserMeterByParam`，请求体改为 `{"f_userinfo_id": <id>}`。
+- 配置项「AES 密钥」改为「RSA 公钥」，新增 Reauth 重新验证流程。
+- 默认接口地址改为 HTTPS。
 
 3.2.3 主要做了这些事情：
 
