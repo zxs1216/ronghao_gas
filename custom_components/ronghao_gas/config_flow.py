@@ -8,8 +8,10 @@ import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.network import get_url
 
 from .api import (
     RonghaoGasAesKeyError,
@@ -191,7 +193,25 @@ class RonghaoGasOptionsFlow(config_entries.OptionsFlowWithReload):
         return self.async_show_form(
             step_id="init",
             data_schema=_options_schema(self.config_entry),
+            description_placeholders=_options_description_placeholders(
+                self.hass, self.config_entry
+            ),
         )
+
+
+def _options_description_placeholders(
+    hass: HomeAssistant, config_entry: config_entries.ConfigEntry
+) -> dict[str, str]:
+    """Return placeholders shown on the options form, incl. the push webhook URL."""
+    webhook_id = f"{DOMAIN}_{str(config_entry.data.get(CONF_USERINFO_ID, '')).strip().lower()}"
+    try:
+        base_url = get_url(hass, allow_cloud=False, allow_ip=True)
+    except HomeAssistantError:
+        base_url = ""
+    return {
+        "webhook_url": f"{base_url}/api/webhook/{webhook_id}" if base_url else "",
+        "webhook_id": webhook_id,
+    }
 
 
 def _options_schema(config_entry: config_entries.ConfigEntry) -> vol.Schema:

@@ -90,7 +90,7 @@
     "step": {
       "init": {
         "title": "荣浩燃气选项",
-        "description": "设置荣浩燃气数据的自动刷新轮询间隔。",
+        "description": "设置荣浩燃气数据的自动刷新轮询间隔。\n\n凭据自动更新推送地址（POST Bearer Token 与 RSA 公钥到该地址，集成会自动应用并刷新）：\n`{webhook_url}`\n\n该地址仅本局域网可访问，需要与用户信息 ID 保持对应。",
         "data": {
           "scan_interval_hours": "轮询间隔"
         },
