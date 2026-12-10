@@ -11,7 +11,9 @@
           "userfiles_id": "用户档案 ID",
           "userinfo_id": "用户信息 ID",
           "api_base_url": "接口地址",
-          "aes_key": "RSA 公钥"
+          "aes_key": "RSA 公钥",
+          "open_id": "微信 openid（新版接口必填）",
+          "filiale": "分公司代码（默认 tianchang）"
         },
         "data_description": {
           "bearer_token": "荣浩燃气接口 Authorization 里的 Bearer token（去掉 Bearer 前缀），不要填写 Home Assistant 长期令牌。",

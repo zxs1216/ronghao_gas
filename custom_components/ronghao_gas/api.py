@@ -44,6 +44,8 @@ class RonghaoGasConfig:
     user_id: str
     userfiles_id: str
     userinfo_id: str
+    open_id: str = ""
+    filiale: str = "tianchang"
     timeout: int = 30
 
 
@@ -90,36 +92,37 @@ class RonghaoGasApi:
         }
 
     async def async_fetch_meter(self) -> Any:
-        """Fetch gas meter data."""
+        """Fetch gas meter data (new bound-user endpoint since 2026-12)."""
         return await self._post_encrypted(
-            "/rs/logic/searchUserMeterByParam",
-            {"f_userinfo_id": int(self._config.userinfo_id)},
+            "/rs/bound-user/logic/searchUserMeterByParam",
+            {
+                "f_userinfo_id": int(self._config.userinfo_id),
+                "f_open_id": self._config.open_id,
+            },
         )
 
     async def async_fetch_sell_list(self) -> Any:
-        """Fetch purchase records."""
+        """Fetch purchase records (new params endpoint since 2026-12)."""
         return await self._post_encrypted(
-            "/rs/sql/searchUserSellDetailToNew?pageNo=1&pageSize=50",
+            "/rs/sql/searchUserSellDetailToNewParams/params",
             {
-                "data": {
+                "params": {
                     "f_user_id": str(self._config.user_id),
-                    "f_userfiles_id": str(self._config.userfiles_id),
-                    "startDate": "2020-01-01 00:00:00",
+                    "startDate": "2020-01-01",
                 }
             },
         )
 
     async def async_fetch_hand_plan(self) -> Any:
-        """Fetch meter reading / usage records."""
+        """Fetch meter reading / usage records (new params endpoint since 2026-12)."""
         now = dt_util.now()
-        start = now - timedelta(days=365)
+        start = now - timedelta(days=90)
         return await self._post_encrypted(
-            "/rs/sql/searchUserHandPlanDetailToNew?pageNo=1&pageSize=400",
+            "/rs/sql/searchUserHandPlanDetailToNewParams/params",
             {
-                "data": {
+                "params": {
                     "f_user_id": str(self._config.user_id),
                     "startDate": start.strftime("%Y-%m-%d 00:00:00"),
-                    "endDate": now.strftime("%Y-%m-%d 23:59:59"),
                 }
             },
         )
@@ -139,6 +142,8 @@ class RonghaoGasApi:
             "X-Sec": "1",
             "X-Rand": _random_rand(),
             "X-Ts": str(int(time.time() * 1000)),
+            # 新版服务端强制要求：分公司代码（缺失时 bound-user 接口返回 400）
+            "componentdir": self._config.filiale,
         }
         url = f"{self._base_url}{path}"
 

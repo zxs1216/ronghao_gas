@@ -29,7 +29,10 @@ from .const import (
     CONF_USER_ID,
     CONF_USERFILES_ID,
     CONF_USERINFO_ID,
+    CONF_OPEN_ID,
+    CONF_FILIALE,
     DEFAULT_API_BASE_URL,
+    DEFAULT_FILIALE,
     DEFAULT_NAME,
     DEFAULT_SCAN_INTERVAL_HOURS,
     DOMAIN,
@@ -139,6 +142,8 @@ async def _validate_input(hass: HomeAssistant, data: dict[str, Any]) -> None:
         user_id=str(data[CONF_USER_ID]),
         userfiles_id=str(data[CONF_USERFILES_ID]),
         userinfo_id=str(data[CONF_USERINFO_ID]),
+        open_id=str(data.get(CONF_OPEN_ID, "")),
+        filiale=str(data.get(CONF_FILIALE, DEFAULT_FILIALE)),
     )
     api = RonghaoGasApi(async_get_clientsession(hass), config)
     await api.async_validate()
@@ -160,6 +165,13 @@ def _data_schema(user_input: dict[str, Any] | None = None) -> vol.Schema:
             ): str,
             vol.Required(
                 CONF_USERINFO_ID, default=suggested.get(CONF_USERINFO_ID, "")
+            ): str,
+            vol.Required(
+                CONF_OPEN_ID, default=suggested.get(CONF_OPEN_ID, "")
+            ): str,
+            vol.Optional(
+                CONF_FILIALE,
+                default=suggested.get(CONF_FILIALE, DEFAULT_FILIALE),
             ): str,
             vol.Optional(
                 CONF_API_BASE_URL,

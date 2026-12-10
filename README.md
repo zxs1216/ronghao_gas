@@ -60,6 +60,8 @@ config/
 - 用户 ID（`userId`）
 - 用户档案 ID（`userfilesId`）
 - 用户信息 ID（`userinfoId`）
+- 微信 openid（`open_id`，2026 年 12 月改版后必填）
+- 分公司代码（`filiale`，默认 `tianchang`）
 - RSA 公钥
 - API 地址（一般保持默认值 `https://www.rhwxsf.com/ronghao`）
 
@@ -123,7 +125,16 @@ Bearer Token、用户 ID、RSA 公钥都是个人账号数据。我没有把这�
 
 ## 当前版本
 
-当前发布版本是 **3.4.0**。
+当前发布版本是 **3.5.0**。
+
+3.5.0 是我为荣浩燃气 2026 年 12 月那次改版做的适配。那次他们把整套接口重排了：查表具改走 `rs/bound-user/logic/searchUserMeterByParam`，请求体里必须带微信 openid，还要求所有请求头都带 `componentdir`；购气记录和抄表记录也换成了 `...ToNewParams/params` 的形式。不改的话，实体会直接变成不可用。
+
+这次我做了这些调整：
+
+- 配置项新增 `open_id`（微信 openid）和 `filiale`（分公司代码，默认 `tianchang`）。
+- 三个接口切到新版路径，并统一补上 `componentdir` 请求头。
+- 凭据推送 webhook 现在也接受 `f_open_id`，本地同步脚本推送时会自动写进配置，不用我手动填。
+- 公众号菜单进小程序的流程没变，所以无值守方案照旧能用。
 
 3.4.0 主要做了这些事情：
 

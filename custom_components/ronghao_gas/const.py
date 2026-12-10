@@ -13,6 +13,11 @@ CONF_SCAN_INTERVAL_MINUTES = "scan_interval_minutes"
 CONF_USER_ID = "user_id"
 CONF_USERFILES_ID = "userfiles_id"
 CONF_USERINFO_ID = "userinfo_id"
+# 2026-12 荣浩改版后接口要求携带微信 openid 与分公司代码
+CONF_OPEN_ID = "open_id"
+CONF_FILIALE = "filiale"
+
+DEFAULT_FILIALE = "tianchang"
 
 DEFAULT_API_BASE_URL = "https://www.rhwxsf.com/ronghao"
 DEFAULT_NAME = "荣浩燃气"

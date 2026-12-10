@@ -28,7 +28,10 @@ from .const import (
     CONF_USER_ID,
     CONF_USERFILES_ID,
     CONF_USERINFO_ID,
+    CONF_OPEN_ID,
+    CONF_FILIALE,
     DEFAULT_API_BASE_URL,
+    DEFAULT_FILIALE,
     DEFAULT_SCAN_INTERVAL_HOURS,
     DOMAIN,
     SCAN_INTERVAL_HOUR_OPTIONS,
@@ -51,6 +54,8 @@ class RonghaoGasDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             user_id=data[CONF_USER_ID],
             userfiles_id=data[CONF_USERFILES_ID],
             userinfo_id=data[CONF_USERINFO_ID],
+            open_id=data.get(CONF_OPEN_ID, ""),
+            filiale=data.get(CONF_FILIALE, DEFAULT_FILIALE),
         )
         self.api = RonghaoGasApi(async_get_clientsession(hass), config)
 

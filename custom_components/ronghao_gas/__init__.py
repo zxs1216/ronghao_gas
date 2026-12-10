@@ -18,6 +18,7 @@ from .const import (
     CONF_AES_KEY,
     CONF_BEARER_TOKEN,
     CONF_USERINFO_ID,
+    CONF_OPEN_ID,
     DATA_COORDINATORS,
     DOMAIN,
     PLATFORMS,
@@ -116,6 +117,11 @@ def _register_credentials_webhook(hass: HomeAssistant, entry: ConfigEntry) -> No
                 changed = True
             if pubkey != new_data.get(CONF_AES_KEY):
                 new_data[CONF_AES_KEY] = pubkey
+                changed = True
+            # 新版接口要求 openid；同步脚本会随凭据一起推过来
+            open_id = str(payload.get("f_open_id") or payload.get("open_id") or "").strip()
+            if open_id and open_id != new_data.get(CONF_OPEN_ID):
+                new_data[CONF_OPEN_ID] = open_id
                 changed = True
 
             if not changed:
