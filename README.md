@@ -125,7 +125,9 @@ Bearer Token、用户 ID、RSA 公钥都是个人账号数据。我没有把这�
 
 ## 当前版本
 
-当前发布版本是 **3.5.0**。
+当前发布版本是 **3.5.1**。
+
+3.5.1 补了 3.5.0 的一个漏网之鱼：`rs/logic/queryUserInformation` 现在也要求请求体带 `f_open_id`，不带会返回 400「缺少微信标识或微信标识不一致」，配置报「设置失败，将重试」。现在这个调用会自动把 `open_id` 合并进请求体。
 
 3.5.0 是我为荣浩燃气 2026 年 12 月那次改版做的适配。那次他们把整套接口重排了：查表具改走 `rs/bound-user/logic/searchUserMeterByParam`，请求体里必须带微信 openid，还要求所有请求头都带 `componentdir`；购气记录和抄表记录也换成了 `...ToNewParams/params` 的形式。不改的话，实体会直接变成不可用。
 

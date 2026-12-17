@@ -128,8 +128,14 @@ class RonghaoGasApi:
         )
 
     async def async_fetch_user_info(self, meter: dict[str, Any]) -> Any:
-        """Fetch account/user information using the meter archive object."""
-        return await self._post_encrypted("/rs/logic/queryUserInformation", meter)
+        """Fetch account/user information using the meter archive object.
+
+        2026-12 起该接口也要求携带 f_open_id，否则返回 400「缺少微信标识或微信标识不一致」。
+        """
+        payload = dict(meter)
+        if self._config.open_id:
+            payload["f_open_id"] = self._config.open_id
+        return await self._post_encrypted("/rs/logic/queryUserInformation", payload)
 
     async def _post_encrypted(self, path: str, payload: dict[str, Any]) -> Any:
         """POST an encrypted payload and decrypt the response."""
